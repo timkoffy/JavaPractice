@@ -2,20 +2,20 @@ package ru.mustikaev.animals.cats;
 
 public class MeowCounter implements Meowable {
     private Meowable meowable;
-    private int meowCount;
+    private int count;
 
     public MeowCounter(Meowable meowable) {
         this.meowable = meowable;
     }
 
     public int getCount() {
-        return meowCount;
+        return count;
     }
 
     @Override
     public void meow() {
-        meowCount++;
         meowable.meow();
+        count++;
     }
 }
 
