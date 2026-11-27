@@ -1,105 +1,111 @@
 package ru.mustikaev;
 
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-import java.util.function.BiFunction;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-public class Flow<E> implements Iterable<E> {
-    private Iterable<E> source;
+public class Flow<E> {
+    private List<E> lst;
+    private List<Node<E, E>> actions;
 
-    public Flow(Iterable<E> source) {
-        this.source = source;
+    public Flow(List<E> lst) {
+        this.lst = lst;
+        actions = new ArrayList<>();
     }
 
     public Flow<E> filter(Predicate<E> predicate) {
-        return new Flow<>(new Iterable<E>() {
-            @Override 
-            public Iterator<E> iterator() {
-                return new FilterIterator<>(Flow.this.iterator(), predicate);
-            }
-        });
+        actions.add(new FilterNode<>(predicate));
+        return this;
     }
 
     public <R> Flow<R> map(Function<E, R> fun) {
-        return (Flow<R>) new Flow<>(new Iterable<R>() {
-            @Override 
-            public Iterator<R> iterator() {
-                return new MapIterator<>(Flow.this.iterator(), fun);
-            }
-        });
+        actions.add(new MapNode(fun));
+        return (Flow<R>) this;
     }
 
-    public E reduce(E initValue, BiFunction<E, E, E> fun) {
+    public Flow<E> peek(Consumer<E> consumer){
+        actions.add(new PeekNode<>(consumer));
+        return this;
+    }
+
+    public E reduce(E initValue, BinaryOperator<E> fun) {
         E res = initValue;
-        for (E elem : this) {
+        up: for (E elem : lst) {
+            for (Node<E, E> action : actions) {
+                elem = action.action(elem);
+                if (!action.isAlive()) continue up;
+            }
             res = fun.apply(res, elem);
         }
         return res;
     }
 
-    @Override
-    public Iterator<E> iterator() {
-        return source.iterator();
+    private interface Node<T, R> {
+        boolean isAlive();
+        R action(T value);
     }
 
+    private class FilterNode<T> implements Node<T, T> {
+        Predicate<T> predicate;
+        boolean isAlive;
 
-    private class FilterIterator<T> implements Iterator<T> {
-        private Iterator<T> source;
-        private Predicate<T> predicate;
-        private T nextElem;
-        private boolean buffered;
-
-        public FilterIterator(Iterator<T> source, Predicate<T> predicate) {
-            this.source = source;
+        public FilterNode(Predicate<T> predicate) {
             this.predicate = predicate;
         }
 
         @Override
-        public boolean hasNext() {
-            if (buffered) return true;
-            while (source.hasNext()) {
-                T sourceElem = source.next();
-                if (predicate.test(sourceElem)) {
-                    nextElem = sourceElem;
-                    buffered = true;
-                    return true;
-                }
-            }
-            return false;
+        public boolean isAlive() {
+            return isAlive;
         }
 
         @Override
-        public T next() {
-            if (!hasNext()) {
-                throw new NoSuchElementException();
+        public T action(T value) {
+            if (predicate.test(value)) {
+                isAlive = true;
+                return value;
             }
-            buffered = false;
-            return nextElem;
+            isAlive=false;
+            return null;
         }
     }
 
-    private class MapIterator<T, R> implements Iterator<R> {
-        private Iterator<T> source;
+    private class MapNode<T, R> implements Node<T, R> {
         private Function<T, R> fun;
 
-        public MapIterator(Iterator<T> source, Function<T, R> fun) {
-            this.source = source;
+        public MapNode(Function<T, R> fun) {
             this.fun = fun;
         }
 
         @Override
-        public boolean hasNext() {
-            return source.hasNext();
+        public boolean isAlive() {
+            return true;
         }
 
         @Override
-        public R next() {
-            if (!hasNext()) {
-                throw new NoSuchElementException();
-            }
-            return (R) fun.apply(source.next());
+        public R action(T value) {
+            return fun.apply(value);
+        }
+    }
+
+    private class PeekNode<T> implements Node<T, T> {
+        Consumer<T> consumer;
+
+        public PeekNode(Consumer<T> consumer) {
+            this.consumer = consumer;
+        }
+
+        @Override
+        public boolean isAlive() {
+            return true;
+        }
+
+        @Override
+        public T action(T value) {
+            consumer.accept(value);
+            return value;
         }
     }
 }
