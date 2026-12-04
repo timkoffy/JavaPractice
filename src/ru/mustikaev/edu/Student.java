@@ -1,14 +1,17 @@
 package ru.mustikaev.edu;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class Student<T extends Grade<T>> {
     private String name;
     private Grade<T> grades;
+    private List<Action> actions;
 
     private Student(String name, Grade<T> grades) {
         new ArrayList<>();
+
         this.name = name;
         this.grades = grades;
     }
@@ -21,8 +24,24 @@ public class Student<T extends Grade<T>> {
         return new Student<>(name, new ListIntGrade(grades));
     }
 
+    // дома
+    private class Action {
+        // Consumer<T> consumer;
+        // List<T> args;
+
+        public void make() {}
+    }
+
     public Grade<T> getGrades() {
         return grades;
+    }
+
+    public T getAvgGrade() {
+        return grades.averageGrade();
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public void setGrades(Grade<T> grades) {
@@ -33,8 +52,8 @@ public class Student<T extends Grade<T>> {
         grades.addGrade(grade);
     }
 
-    public T getAvgGrade() {
-        return grades.averageGrade();
+    public void undo() {
+        actions.removeLast().make();
     }
 
     public boolean isExcellent() {

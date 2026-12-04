@@ -8,12 +8,7 @@ import ru.mustikaev.animals.cats.Meowable;
 
 public class Main {
     public static void main(String[] args) {
-        Cat cat = new Cat("вася");
-
-        ParrotCat parrotCat = new ParrotCat(cat);
-
-
-        test2(parrotCat);
+       
     }
 
     public static void test2(Parrot parrot) {
