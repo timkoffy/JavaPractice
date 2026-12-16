@@ -30,6 +30,11 @@ public class IntGrade implements Grade<IntGrade> {
     }
 
     @Override
+    public void removeLastGrade() {
+        throw new UnsupportedOperationException("невозможно удалить оценку у IntGrade");
+    }
+
+    @Override
     public IntGrade averageGrade() {
         return new IntGrade(value);
     }

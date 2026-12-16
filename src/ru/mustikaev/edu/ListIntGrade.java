@@ -42,6 +42,14 @@ public class ListIntGrade implements Grade<IntGrade> {
     }
 
     @Override
+    public void removeLastGrade() {
+        if (grades.isEmpty()) {
+            throw new IllegalStateException("нет оценок для удаления");
+        }
+        grades.removeLast();
+    }
+
+    @Override
     public IntGrade averageGrade() {
         int res = 0;
         for (IntGrade grade : grades)

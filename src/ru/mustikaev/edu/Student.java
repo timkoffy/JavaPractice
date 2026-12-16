@@ -14,6 +14,7 @@ public class Student<T extends Grade<T>> {
 
         this.name = name;
         this.grades = grades;
+        this.actions = new ArrayList<>();
     }
 
     public static Student<IntGrade> of(String name, int grade) {
@@ -24,12 +25,8 @@ public class Student<T extends Grade<T>> {
         return new Student<>(name, new ListIntGrade(grades));
     }
 
-    // дома
-    private class Action {
-        // Consumer<T> consumer;
-        // List<T> args;
-
-        public void make() {}
+    private interface Action {
+        void make();
     }
 
     public Grade<T> getGrades() {
@@ -41,15 +38,20 @@ public class Student<T extends Grade<T>> {
     }
 
     public void setName(String name) {
+        String oldName = this.name;
         this.name = name;
+        actions.add(() -> this.name = oldName);
     }
 
     public void setGrades(Grade<T> grades) {
+        Grade<T> oldGrades = this.grades;
         this.grades = grades;
+        actions.add(() -> this.grades = oldGrades);
     }
 
     public void addGrade(T grade) {
         grades.addGrade(grade);
+        actions.add(() -> grades.removeLastGrade());
     }
 
     public void undo() {
