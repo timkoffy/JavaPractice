@@ -7,6 +7,11 @@ public class Cat implements Meowable {
         this.name = name;
     }
 
+    @Override
+    public String toString() {
+        return name;
+    }
+
     public void meow() {
         meow(1);
     }
