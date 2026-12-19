@@ -5,9 +5,9 @@ public class PolyLineSquare implements PolyLineable {
     private int sideLength;
 
     public PolyLineSquare(Point rootPoint, int sideLength) {
-        if (rootPoint == null) {
-            throw new NullPointerException("Точка левого верхнего угла не задана");
-        }
+        // if (rootPoint == null) {
+        //     throw new NullPointerException("Точка левого верхнего угла не задана");
+        // }
         this(rootPoint.getX(), rootPoint.getY(), sideLength);
     }
 

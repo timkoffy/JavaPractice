@@ -1,23 +1,12 @@
 package ru.mustikaev.main;
 
-import ru.mustikaev.animals.birds.Parrot;
-import ru.mustikaev.animals.birds.ParrotCat;
-import ru.mustikaev.animals.cats.Cat;
-import ru.mustikaev.animals.cats.Meowable;
-
-
+// дз мавен починить
+// создавать бд по красивому чтобы испытывать кайф от кода, лучиться счастьем от того как этот код написан. 
+// переделать в билдер Database.builder().addConverter()....addLogger()
+// когда вызывается addLogger() вовращаем обертку
+// лог скок времени занимает get localDelTime
 public class Main {
     public static void main(String[] args) {
-       
-    }
-
-    public static void test2(Parrot parrot) {
-        parrot.sing();
-    }
-
-    public static void test(Meowable meowable) {
-        meowable.meow();
-        meowable.meow();
-        meowable.meow();
+        System.out.println("Hello");
     }
 }
